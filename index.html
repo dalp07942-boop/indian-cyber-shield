@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indian Cyber Shield</title>
+<link rel="manifest" href="manifest.json">
+<style>
+body{font-family:sans-serif;padding:16px}
+input,button{box-sizing:border-box;width:100%;padding:14px;margin-top:10px;font-size:16px}
+pre{white-space:pre-wrap;font-size:16px}
+</style>
+</head>
+<body>
+<h2>INDIAN CYBER SHIELD</h2>
+<input id="url" placeholder="Link yahan paste karein">
+<button id="btn">Jaanch karein</button>
+<pre id="out"></pre>
+<p>LOW ka matlab 100% safe nahi. OTP, PIN ya password kisi link par mat daaliye.</p>
+<script>
+function check(text) {
+  let s = text.trim();
+  if (!s || s.includes(" ")) return "Yeh sahi URL nahi lag raha.";
+  if (!s.includes("://")) s = "https://" + s;
+  let u;
+  try { u = new URL(s); } catch (e) { return "Yeh sahi URL nahi lag raha."; }
+  const host = u.hostname.replace(/\.$/, "");
+  if (!host.includes(".")) return "Yeh sahi URL nahi lag raha.";
+  let score = 0;
+  const found = [];
+  const add = (p, t) => { score += p; found.push("- " + t); };
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) add(3, "Naam ki jagah IP address hai");
+  else if (host.split(".").length > 4) add(1, "Bahut zyada subdomain hain");
+  if (u.protocol !== "https:") add(2, "HTTPS nahi hai");
+  if (u.username || u.password) add(3, "Link mein @ hai (dhokha de sakta hai)");
+  if (host.includes("xn--")) add(3, "Domain mein ajeeb/milte-julte akshar ho sakte hain");
+  if (["bit.ly","tinyurl.com","t.co","cutt.ly","is.gd"].includes(host))
+    add(2, "Short link hai, asli site chhupi hai");
+  if (host.split("-").length > 2) add(1, "Domain mein kai hyphen (-) hain");
+  const words = ["login","verify","kyc","otp","reward","free","update"]
+    .filter(w => s.toLowerCase().includes(w));
+  if (words.length) add(1, "Shak wale shabd: " + words.join(", "));
+  if (s.length > 100) add(1, "Link bahut lamba hai");
+  const risk = score >= 4 ? "HIGH" : score >= 2 ? "MEDIUM" : "LOW";
+  return "Domain: " + host + "\nRisk: " + risk + " | Score: " + score + "\n" +
+    (found.join("\n") || "- Koi warning sign nahi mila");
+}
+document.getElementById("btn").onclick = () => {
+  document.getElementById("out").textContent =
+    check(document.getElementById("url").value);
+};
+</script>
+</body>
+</html>
